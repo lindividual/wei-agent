@@ -27,7 +27,6 @@ function(wei_file out)
 endfunction()
 
 wei_file(MOON_BIT_OBJ "${MB}/bui/__moonbit_link_core__/bui.o" "${MB}/bui/__moonbit_link_core__/bui.obj")
-wei_file(MOON_RUN_OBJ "${MOON_HOME}/lib/libmoonbitrun.o" "${MOON_HOME}/lib/libmoonbitrun.obj")
 
 set(ASYNC_SRC "${WEI_ROOT}/.mooncakes/moonbitlang/async/src")
 set(ASYNC_SOURCES
@@ -58,29 +57,25 @@ set(ASYNC_SOURCES
   ${ASYNC_SRC}/internal/event_loop/epoll.c
   ${ASYNC_SRC}/internal/env_util/stub.c
   ${ASYNC_SRC}/internal/c_buffer/stub.c
+  ${WEI_ROOT}/bui/bui_bridge.c
+  ${MOON_HOME}/lib/runtime/runtime.c
+  ${MOON_HOME}/lib/runtime/env.c
+  ${MOON_HOME}/lib/runtime/sync_io.c
+  ${MOON_HOME}/lib/runtime/utf.c
+  ${MOON_HOME}/lib/runtime/backtrace.c
 )
 foreach(source IN LISTS ASYNC_SOURCES)
   if(NOT EXISTS "${source}")
     message(FATAL_ERROR "missing async stub source: ${source}")
   endif()
 endforeach()
-wei_file(BUI_STUB "${MB}/bui/libbui.a" "${MB}/bui/libbui.lib")
-wei_file(MOON_RUNTIME "${MB}/libruntime.a" "${MB}/libruntime.lib")
-set(MOON_ARCHIVES "${BUI_STUB}" "${MOON_RUNTIME}")
-if(EXISTS "${MOON_HOME}/lib/libbacktrace.a")
-  list(APPEND MOON_ARCHIVES "${MOON_HOME}/lib/libbacktrace.a")
-elseif(EXISTS "${MOON_HOME}/lib/libbacktrace.lib")
-  list(APPEND MOON_ARCHIVES "${MOON_HOME}/lib/libbacktrace.lib")
-endif()
-
-if(WIN32)
-  set(MOON_OBJECTS "${MOON_BIT_OBJ}")
-else()
-  set(MOON_OBJECTS "${MOON_RUN_OBJ}" "${MOON_BIT_OBJ}")
-endif()
+set(MOON_OBJECTS "${MOON_BIT_OBJ}")
 add_executable(wei-bui empty.cpp ${ASYNC_SOURCES} ${MOON_OBJECTS})
-target_include_directories(wei-bui PRIVATE "${MOON_HOME}/include")
-target_link_libraries(wei-bui PRIVATE ${MOON_ARCHIVES} bui::kit)
+target_include_directories(wei-bui PRIVATE "${MOON_HOME}/include" "${WEI_ROOT}/bui")
+if(NOT MSVC)
+  target_compile_options(wei-bui PRIVATE -fwrapv -fno-strict-aliasing -Wno-unused-value)
+endif()
+target_link_libraries(wei-bui PRIVATE bui::kit)
 if(UNIX AND NOT APPLE)
   target_link_libraries(wei-bui PRIVATE dl pthread m stdc++)
 elseif(WIN32)
