@@ -401,12 +401,15 @@ pub fn current_dir() -> String {
 /// command-line front ends abort, the app raises — and that difference is theirs. What they must
 /// not disagree about is what counts as *absent*, which is what this answers, empty string
 /// included: `HOME=` in a launch environment is a home nobody meant, and reading it as `/` would
-/// put a session store next to the filesystem root.
+/// put a session store next to the filesystem root. `USERPROFILE` is the Windows home when `HOME` is absent, as it is for a normally launched Windows app.
 pub fn home_dir() -> String? {
-  match @env.get_env_var("HOME") {
-    Some(home) if home != "" => Some(home)
-    _ => None
+  for name in ["HOME", "USERPROFILE"] {
+    match @env.get_env_var(name) {
+      Some(home) if home != "" => return Some(home)
+      _ => ()
+    }
   }
+  None
 }
 
 ///|
