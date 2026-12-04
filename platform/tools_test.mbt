@@ -44,6 +44,21 @@ async test "write and read round trip" {
 }
 
 ///|
+async test "read presents CRLF lines without the carriage return" {
+  let dir = scratch("crlf")
+  let _ = execute_tool(
+    "write",
+    @json.parse("{\"path\":\"win.txt\",\"content\":\"alpha\\r\\nbeta\\r\\n\"}"),
+    dir,
+  )
+  let read = execute_tool("read", @json.parse("{\"path\":\"win.txt\"}"), dir)
+  let text = output_text(read)
+  assert_true(text.contains("1: alpha"), msg=text)
+  assert_true(text.contains("2: beta"), msg=text)
+  assert_false(text.contains("\r"), msg=text)
+}
+
+///|
 /// A read with an offset numbers from that offset, so the model can cite lines
 /// that exist in the file rather than in the slice.
 async test "read honours offset and limit" {

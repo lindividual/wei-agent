@@ -25,7 +25,14 @@ pub fn resolve_path(cwd : String, path : String) -> String {
 fn split_lines(text : String) -> Array[String] {
   let raw : Array[String] = []
   for line in text.split("\n") {
-    raw.push(line.to_owned())
+    let line = line.to_owned()
+    raw.push(
+      if line.has_suffix("\r") {
+        line[:line.length() - 1].to_owned()
+      } else {
+        line
+      },
+    )
   }
   if raw.length() > 0 && raw[raw.length() - 1] == "" {
     raw[:raw.length() - 1].to_owned()

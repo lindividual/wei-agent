@@ -32,4 +32,4 @@ if os.name == "nt":
     configure += ["-T", "ClangCL"]
 subprocess.run(configure, check=True)
 subprocess.run([cmake_bin, "--build", str(out), "--config", "Release", "--parallel"], check=True)
-print(out / ("wei-bui.exe" if os.name == "nt" else "wei-bui"))
+print(out / ("Release/wei-bui.exe" if os.name == "nt" else "wei-bui"))
