@@ -23,10 +23,13 @@ if not found:
 
 cmake_bin = shutil.which("cmake") or str(root.parent.parent / "spike/moonbit-bui/.venv/lib/python3.9/site-packages/cmake/data/bin/cmake")
 
-subprocess.run([
+configure = [
     cmake_bin, "-S", str(root / "bui/host"), "-B", str(out),
     f"-DWEI_ROOT={root}", f"-DBUI_ROOT={bui_root}", f"-DMOON_HOME={moon_home}",
     f"-DPROFILE={profile}", "-DCMAKE_BUILD_TYPE=Release",
-], check=True)
+]
+if os.name == "nt":
+    configure += ["-T", "ClangCL"]
+subprocess.run(configure, check=True)
 subprocess.run([cmake_bin, "--build", str(out), "--config", "Release", "--parallel"], check=True)
 print(out / ("wei-bui.exe" if os.name == "nt" else "wei-bui"))
