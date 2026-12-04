@@ -137,3 +137,34 @@ The recurring advice is **simplify**.
 **量之前先问两句**：这段代码我能直接读懂吗？我要测的这个数，能用一句话从代码推出来吗？能，就别测——**测量是用来回答「代码读不出来」的问题的**，不是用来代替读代码。
 
 **量了就要信，但要知道信多少**：测量工具本身有误差（阈值、量化、渲染路径），当一个残差小于工具的分辨率时，那已经是噪声，不是待修的缺陷。继续下去就是**把噪声当 bug 修**。
+
+## BUI prototype
+
+`bui/` is the experimental MoonBit + BUI native-window front end. It reuses
+`core`, `agent`, and `platform`; BUI owns only pixels and input. The bridge is
+intentionally thin: `bui/ui.mbt` declares the FFI surface and `bui/bui_bridge.c`
+converts bytes/events and adapts BUI's pump to `moonbitlang/async`'s external
+event loop.
+
+Verification on macOS:
+
+```bash
+python3 bui/build_outer.py
+python3 bui/mock_deepseek.py &
+DEEPSEEK_API_KEY=test \
+DEEPSEEK_BASE_URL=http://127.0.0.1:18181 \
+WEI_BUI_SELFTEST=1 \
+./_build/bui-host/wei-bui
+```
+
+`WEI_BUI_SELFTEST` types and submits 「你好」. Adding `WEI_BUI_STOPTEST=1`
+clicks the stop button shortly after the turn starts; the session log should
+record `turn-outcome` with `ending: "stopped"`. `WEI_MOCK_DELAY` controls the
+mock stream delay. For a real model, omit the mock variables and provide
+`DEEPSEEK_API_KEY`.
+
+The final executable link is deliberately outside Moon: `bui/build_outer.py`
+first asks Moon for its objects and stub archives, then configures
+`bui/host/CMakeLists.txt`, where CMake links them against `bui::kit` with the
+host platform's own system libraries. `moon build bui --target native` alone
+is expected to fail at its final link; that link is not the product link.

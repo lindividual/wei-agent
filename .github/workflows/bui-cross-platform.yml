@@ -1,0 +1,68 @@
+name: BUI cross-platform
+
+on:
+  push:
+    branches: [main, bui-cross-platform]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  link:
+    name: Outer link (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    env:
+      BUI_ROOT: ${{ github.workspace }}/bui-src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: wei-agent
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ppmpreetham/BUI
+          ref: 0e05f38
+          path: bui-src
+          fetch-depth: 1
+
+      - name: Install MoonBit (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install MoonBit (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope Process -Force
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install X11 headers (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev
+
+      - name: Build with platform-aware outer link
+        shell: bash
+        working-directory: wei-agent
+        run: |
+          moon version --all
+          moon update
+          python3 bui/build_outer.py
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: wei-bui-${{ matrix.os }}
+          path: |
+            wei-agent/_build/bui-host/wei-bui
+            wei-agent/_build/bui-host/Release/wei-bui.exe
+          if-no-files-found: error
