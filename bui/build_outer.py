@@ -16,9 +16,12 @@ if not bui_root.exists():
 moon = None
 for _ in range(4):
     moon = subprocess.run(["moon", "build", "bui", "--target", "native"], cwd=root)
-obj = root / "_build/native" / profile / "build/bui/__moonbit_link_core__/bui.o"
+objdir = root / "_build/native" / profile / "build/bui/__moonbit_link_core__"
+obj = objdir / "bui.o"
 if not obj.exists():
-    sys.exit(f"MoonBit did not produce {obj} (moon exit {moon.returncode})")
+    obj = objdir / "bui.obj"
+if not obj.exists():
+    sys.exit(f"MoonBit did not produce bui.o/bui.obj in {objdir} (moon exit {moon.returncode})")
 
 cmake_bin = shutil.which("cmake") or str(root.parent.parent / "spike/moonbit-bui/.venv/lib/python3.9/site-packages/cmake/data/bin/cmake")
 
