@@ -26,7 +26,11 @@ function(wei_file out)
   message(FATAL_ERROR "missing MoonBit artifact: ${ARGN}")
 endfunction()
 
-wei_file(MOON_BIT_OBJ "${MB}/bui/__moonbit_link_core__/bui.o" "${MB}/bui/__moonbit_link_core__/bui.obj")
+file(GLOB_RECURSE MOON_BIT_CANDIDATES "${MB}/bui/bui.o" "${MB}/bui/bui.obj")
+if(NOT MOON_BIT_CANDIDATES)
+  message(FATAL_ERROR "missing MoonBit object bui.o/bui.obj under ${MB}/bui")
+endif()
+list(GET MOON_BIT_CANDIDATES 0 MOON_BIT_OBJ)
 
 set(ASYNC_SRC "${WEI_ROOT}/.mooncakes/moonbitlang/async/src")
 set(ASYNC_SOURCES
