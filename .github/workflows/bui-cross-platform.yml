@@ -18,6 +18,7 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
     env:
+      MOONBIT_INSTALL_VERSION: "0.10.14+7d59c7ec9"
       BUI_ROOT: ${{ github.workspace }}/bui-src
     steps:
       - uses: actions/checkout@v4
