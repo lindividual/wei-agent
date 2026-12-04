@@ -13,7 +13,9 @@ if not bui_root.exists():
 # moon still tries its own executable link at the end. That link is intentionally
 # not authoritative here; the objects and stub archives produced before it are
 # the input to the platform-aware CMake link below.
-moon = subprocess.run(["moon", "build", "bui", "--target", "native"], cwd=root)
+moon = None
+for _ in range(4):
+    moon = subprocess.run(["moon", "build", "bui", "--target", "native"], cwd=root)
 obj = root / "_build/native" / profile / "build/bui/__moonbit_link_core__/bui.o"
 if not obj.exists():
     sys.exit(f"MoonBit did not produce {obj} (moon exit {moon.returncode})")
